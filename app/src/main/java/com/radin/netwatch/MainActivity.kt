@@ -274,10 +274,6 @@ class MainActivity : android.app.Activity() {
 
     @Suppress("DEPRECATION")
     private fun sendLimitNotification(used: Long, limit: Long) {
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 41)
-            return
-        }
         val openApp = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             android.app.Notification.Builder(this, "usage_alerts")
@@ -295,6 +291,10 @@ class MainActivity : android.app.Activity() {
         if (limit <= 0L || used < limit) return
         val todayKey = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
         if (prefs.getString("last_alert_day", "") != todayKey) {
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 41)
+                return
+            }
             prefs.edit().putString("last_alert_day", todayKey).apply()
             sendLimitNotification(used, limit)
         }
