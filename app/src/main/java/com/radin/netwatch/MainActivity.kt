@@ -133,10 +133,79 @@ class MainActivity : android.app.Activity() {
             text = "به‌روزرسانی آمار"
             setOnClickListener { refresh() }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8 })
+        root.addView(section("پلن و امکانات"))
+        root.addView(planCard("FREE", "رایگان و همیشه قابل استفاده", "مصرف روزانه، هفتگی و ماهانه • سرعت زنده • شمارنده شناور • هشدار مصرف", Color.rgb(32, 54, 72)))
+        root.addView(planCard("PRO", "NetWatch Pro", "گزارش‌های پیشرفته • خروجی CSV • تاریخچه بلندمدت • ویجت‌های بیشتر • بدون تبلیغات", Color.rgb(48, 45, 82)))
+        root.addView(Button(this).apply {
+            text = "مشاهده امکانات Pro"
+            setOnClickListener { showProInfo() }
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8 })
+
+        root.addView(section("ابزارهای بیشتر"))
+        root.addView(Button(this).apply {
+            text = "اشتراک‌گذاری گزارش مصرف امروز"
+            setOnClickListener { shareUsageReport() }
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 6 })
+        root.addView(Button(this).apply {
+            text = "تنظیمات و راهنمای برنامه"
+            setOnClickListener { showSettingsInfo() }
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 6 })
+
+        root.addView(section("حمایت از NetWatch"))
+        root.addView(label("جایگاه تبلیغات\nدر این نسخه تبلیغات واقعی هنوز فعال نیست. برای نمایش و کسب درآمد باید حساب ناشر تبلیغات، شناسه واحد تبلیغ، پیام رضایت‌گیری و بررسی سیاست‌های حریم خصوصی تنظیم شود.", 13, Color.rgb(190, 199, 215), false).apply {
+            setPadding(16, 16, 16, 16)
+            setBackgroundColor(Color.rgb(28, 39, 57))
+        })
         root.addView(label("NetWatch فقط آمار محلی دستگاه را می‌خواند. دقت تفکیک برنامه‌ها و شبکه‌ها به نسخه اندروید و سازنده گوشی بستگی دارد.", 12, Color.rgb(145, 159, 178), false).apply { setPadding(2, 18, 2, 12) })
     }
 
-    private fun label(text: String, size: Int, color: Int, bold: Boolean): TextView =
+
+    private fun planCard(tag: String, title: String, details: String, color: Int): TextView =
+        label("$tag   •   $title\\n$details", 14, Color.WHITE, true).apply {
+            setPadding(18, 18, 18, 18)
+            setBackgroundColor(color)
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 9 }
+        }
+
+    private fun showProInfo() {
+        AlertDialog.Builder(this)
+            .setTitle("NetWatch Pro")
+            .setMessage("امکانات برنامه‌ریزی‌شده Pro:\\n\\n• گزارش‌ها و نمودارهای پیشرفته\\n• تاریخچه طولانی‌تر مصرف\\n• خروجی CSV و گزارش قابل اشتراک\\n• ابزارک‌ها و هشدارهای بیشتر\\n• تجربه بدون تبلیغات\\n\\nخرید واقعی هنوز فعال نشده است؛ چون به حساب توسعه‌دهنده، محصول پرداختی و تأیید فروشگاه نیاز دارد. در این نسخه هیچ پرداختی از تو دریافت نمی‌شود.")
+            .setPositiveButton("متوجه شدم", null)
+            .show()
+    }
+
+    private fun shareUsageReport() {
+        if (!hasUsageAccess()) {
+            Toast.makeText(this, "اول دسترسی آمار مصرف را فعال کن", Toast.LENGTH_LONG).show()
+            startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+            return
+        }
+        worker.execute {
+            val now = System.currentTimeMillis()
+            val today = combinedBytes(startOfDay(), now)
+            val week = combinedBytes(startOfWeek(), now)
+            val month = combinedBytes(startOfMonth(), now)
+            val report = "NetWatch — گزارش مصرف اینترنت\\nامروز: ${formatBytes(today)}\\nاین هفته: ${formatBytes(week)}\\nاین ماه: ${formatBytes(month)}\\nزمان گزارش: ${Date()}"
+            runOnUiThread {
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, "گزارش مصرف اینترنت NetWatch")
+                    putExtra(Intent.EXTRA_TEXT, report)
+                }
+                startActivity(Intent.createChooser(send, "اشتراک‌گذاری گزارش"))
+            }
+        }
+    }
+
+    private fun showSettingsInfo() {
+        AlertDialog.Builder(this)
+            .setTitle("تنظیمات و راهنما")
+            .setMessage("• برای آمار برنامه‌ها، Usage Access را فعال کن.\\n• برای شمارنده روی برنامه‌های دیگر، اجازه نمایش روی سایر برنامه‌ها را بده.\\n• شمارنده شناور با لمس نوار خاموش می‌شود.\\n• محدودیت‌های باتری MIUI ممکن است سرویس پس‌زمینه را متوقف کند؛ در صورت نیاز اجازه اجرای پس‌زمینه را برای NetWatch فعال کن.\\n• داده‌ها روی همین دستگاه خوانده می‌شوند و به سرور ارسال نمی‌شوند.")
+            .setPositiveButton("باشه", null)
+            .show()
+    }
+\n    private fun label(text: String, size: Int, color: Int, bold: Boolean): TextView =
         TextView(this).apply {
             this.text = text
             textSize = size.toFloat()
