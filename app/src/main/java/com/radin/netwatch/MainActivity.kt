@@ -70,100 +70,126 @@ class MainActivity : android.app.Activity() {
     }
 
     private fun buildUi() {
-        val scroll = ScrollView(this)
+        window.statusBarColor = Color.rgb(8, 15, 27)
+        window.navigationBarColor = Color.rgb(8, 15, 27)
+        val scroll = ScrollView(this).apply { isFillViewport = true; clipToPadding = false }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(22, 28, 22, 28)
-            setBackgroundColor(Color.rgb(10, 17, 29))
+            setPadding(20, 24, 20, 32)
+            setBackgroundColor(Color.rgb(8, 15, 27))
         }
         scroll.addView(root)
         setContentView(scroll)
-        root.addView(label("NETWATCH", 27, Color.WHITE, true))
-        root.addView(label("نمای کلی و کنترل مصرف اینترنت", 14, Color.rgb(153, 169, 190), false))
-        status = label("در حال آماده‌سازی…", 13, Color.rgb(102, 210, 170), false).apply { setPadding(0, 18, 0, 18) }
+
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        brand.addView(label("NETWATCH", 25, Color.WHITE, true))
+        brand.addView(label("کنترل هوشمند مصرف اینترنت", 13, Color.rgb(147, 164, 187), false))
+        header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(label("● LIVE", 12, Color.rgb(93, 224, 177), true).apply {
+            setPadding(12, 8, 12, 8); background = rounded(Color.rgb(20, 57, 55), 30)
+        })
+        root.addView(header)
+        status = label("در حال آماده‌سازی…", 12, Color.rgb(151, 174, 197), false).apply { setPadding(0, 15, 0, 14) }
         root.addView(status)
 
-        root.addView(section("مصرف امروز"))
-        todayValue = valueCard()
-        root.addView(todayValue)
+        root.addView(section("نمای کلی مصرف"))
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(20, 19, 20, 20)
+            background = rounded(Color.rgb(20, 42, 59), 24)
+        }
+        hero.addView(label("مجموع مصرف امروز", 13, Color.rgb(177, 197, 216), false))
+        todayValue = label("—", 34, Color.rgb(106, 231, 183), true).apply { setPadding(0, 7, 0, 4) }
+        hero.addView(todayValue)
+        hero.addView(label("دانلود + آپلود  •  Wi-Fi و داده همراه", 11, Color.rgb(145, 169, 191), false))
+        root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 10 })
+
         val periods = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         weekValue = miniCard("این هفته")
         monthValue = miniCard("این ماه")
-        periods.addView(weekValue, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 7 })
-        periods.addView(monthValue, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = 7 })
+        periods.addView(weekValue, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 6 })
+        periods.addView(monthValue, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = 6 })
         root.addView(periods)
 
-        root.addView(section("تفکیک شبکه امروز"))
-        wifiValue = infoCard("Wi-Fi", "در انتظار دسترسی")
+        root.addView(section("شبکه و سرعت"))
+        val networkRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        wifiValue = infoCard("WI-FI", "در انتظار دسترسی")
         mobileValue = infoCard("داده همراه", "در انتظار دسترسی")
-        root.addView(wifiValue); root.addView(mobileValue)
-
-        root.addView(section("سرعت لحظه‌ای"))
-        speedValue = infoCard("دانلود / آپلود", "در حال اندازه‌گیری…")
+        networkRow.addView(wifiValue, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 6 })
+        networkRow.addView(mobileValue, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = 6 })
+        root.addView(networkRow)
+        speedValue = infoCard("سرعت دانلود / آپلود", "در حال اندازه‌گیری…")
         root.addView(speedValue)
 
-        root.addView(section("هشدار مصرف روزانه"))
-        alertValue = infoCard("سقف مصرف", alertDescription())
+        root.addView(section("کنترل مصرف"))
+        alertValue = infoCard("سقف روزانه", alertDescription())
         root.addView(alertValue)
-        root.addView(Button(this).apply {
-            text = "تنظیم سقف مصرف روزانه"
-            setOnClickListener { showLimitDialog() }
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 6 })
+        root.addView(primaryButton("تنظیم هشدار مصرف", "تنظیم سقف روزانه") { showLimitDialog() })
 
-        root.addView(section("بیشترین مصرف برنامه‌ها"))
-        root.addView(label("میزان مصرف هر برنامه از آمار شبکه اندروید خوانده می‌شود و ممکن است با تأخیر به‌روزرسانی شود.", 12, Color.rgb(145, 159, 178), false))
+        root.addView(section("ابزارهای سریع"))
+        root.addView(actionButton("شروع شمارنده شناور", "نمایش مصرف روی برنامه‌های دیگر") { enableFloatingMonitor() })
+        root.addView(actionButton("توقف شمارنده شناور", "خاموش‌کردن پنجره شناور") {
+            stopService(Intent(this@MainActivity, UsageMonitorService::class.java))
+            Toast.makeText(this@MainActivity, "شمارنده متوقف شد", Toast.LENGTH_SHORT).show()
+        })
+        root.addView(actionButton("به‌روزرسانی آمار", "دریافت تازه‌ترین آمار اندروید") { refresh() })
+        root.addView(actionButton("دسترسی آمار برنامه‌ها", "فعال‌سازی Usage Access") {
+            startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+        })
+
+        root.addView(section("برنامه‌های پرمصرف امروز"))
+        root.addView(label("بر پایه آمار شبکه‌ای که اندروید در اختیار برنامه می‌گذارد.", 11, Color.rgb(143, 161, 184), false))
         appsContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(appsContainer)
 
-        root.addView(Button(this).apply {
-            text = "فعال‌سازی دسترسی آمار مصرف"
-            setOnClickListener { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 18 })
-        root.addView(Button(this).apply {
-            text = "فعال‌سازی شمارنده شناور روی همه برنامه‌ها"
-            setOnClickListener { enableFloatingMonitor() }
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 18 })
-        root.addView(Button(this).apply {
-            text = "خاموش کردن شمارنده شناور"
-            setOnClickListener {
-                stopService(Intent(this@MainActivity, UsageMonitorService::class.java))
-            }
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8 })
-        root.addView(Button(this).apply {
-            text = "به‌روزرسانی آمار"
-            setOnClickListener { refresh() }
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8 })
-        root.addView(section("پلن و امکانات"))
-        root.addView(planCard("FREE", "رایگان و همیشه قابل استفاده", "مصرف روزانه، هفتگی و ماهانه • سرعت زنده • شمارنده شناور • هشدار مصرف", Color.rgb(32, 54, 72)))
-        root.addView(planCard("PRO", "NetWatch Pro", "گزارش‌های پیشرفته • خروجی CSV • تاریخچه بلندمدت • ویجت‌های بیشتر • بدون تبلیغات", Color.rgb(48, 45, 82)))
-        root.addView(Button(this).apply {
-            text = "مشاهده امکانات Pro"
-            setOnClickListener { showProInfo() }
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8 })
+        root.addView(section("NetWatch Pro"))
+        root.addView(planCard("FREE", "رایگان", "مصرف روزانه و دوره‌ای • سرعت شبکه • هشدار مصرف • شمارنده شناور", Color.rgb(23, 48, 62)))
+        root.addView(planCard("PRO", "امکانات حرفه‌ای", "گزارش پیشرفته • خروجی CSV • تاریخچه بلندمدت • تجربه بدون تبلیغ", Color.rgb(40, 38, 72)))
+        root.addView(primaryButton("آشنایی با نسخه Pro", "جزئیات امکانات و وضعیت خرید") { showProInfo() })
 
-        root.addView(section("ابزارهای بیشتر"))
-        root.addView(Button(this).apply {
-            text = "اشتراک‌گذاری گزارش مصرف امروز"
-            setOnClickListener { shareUsageReport() }
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 6 })
-        root.addView(Button(this).apply {
-            text = "تنظیمات و راهنمای برنامه"
-            setOnClickListener { showSettingsInfo() }
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 6 })
-
-        root.addView(section("حمایت از NetWatch"))
-        root.addView(label("جایگاه تبلیغات\nدر این نسخه تبلیغات واقعی هنوز فعال نیست. برای نمایش و کسب درآمد باید حساب ناشر تبلیغات، شناسه واحد تبلیغ، پیام رضایت‌گیری و بررسی سیاست‌های حریم خصوصی تنظیم شود.", 13, Color.rgb(190, 199, 215), false).apply {
-            setPadding(16, 16, 16, 16)
-            setBackgroundColor(Color.rgb(28, 39, 57))
+        root.addView(section("گزارش و پشتیبانی"))
+        root.addView(actionButton("اشتراک‌گذاری گزارش", "ارسال خلاصه مصرف امروز، هفته و ماه") { shareUsageReport() })
+        root.addView(actionButton("راهنما و حریم خصوصی", "نحوه دسترسی‌ها و کارکرد برنامه") { showSettingsInfo() })
+        root.addView(label("تبلیغات واقعی و پرداخت Pro هنوز فعال نشده‌اند. برای فعال‌سازی امن آن‌ها به حساب ناشر، شناسه‌های معتبر و تنظیمات حریم خصوصی نیاز است.", 11, Color.rgb(153, 169, 190), false).apply {
+            setPadding(14, 14, 14, 14)
+            background = rounded(Color.rgb(28, 35, 54), 16)
         })
-        root.addView(label("NetWatch فقط آمار محلی دستگاه را می‌خواند. دقت تفکیک برنامه‌ها و شبکه‌ها به نسخه اندروید و سازنده گوشی بستگی دارد.", 12, Color.rgb(145, 159, 178), false).apply { setPadding(2, 18, 2, 12) })
+        root.addView(label("اطلاعات مصرف از سرویس‌های خود اندروید خوانده می‌شود؛ ممکن است به‌دلیل محدودیت سازنده یا تأخیر سیستم دقیقاً لحظه‌ای نباشد.", 10, Color.rgb(115, 135, 158), false).apply { setPadding(2, 18, 2, 0) })
+    }
+
+    private fun rounded(color: Int, radius: Int): android.graphics.drawable.GradientDrawable =
+        android.graphics.drawable.GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = radius.toFloat()
+        }
+
+    private fun primaryButton(title: String, subtitle: String, action: () -> Unit): View =
+        actionButton(title, subtitle, action, true)
+
+    private fun actionButton(title: String, subtitle: String, action: () -> Unit, primary: Boolean = false): View {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(16, 14, 16, 14)
+            background = rounded(if (primary) Color.rgb(27, 91, 83) else Color.rgb(21, 33, 49), 17)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { action() }
+        }
+        box.addView(label(title, 14, Color.WHITE, true))
+        box.addView(label(subtitle, 11, Color.rgb(165, 184, 203), false).apply { setPadding(0, 4, 0, 0) })
+        box.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8 }
+        return box
     }
 
 
     private fun planCard(tag: String, title: String, details: String, color: Int): TextView =
-        label("$tag   •   $title\\n$details", 14, Color.WHITE, true).apply {
+        label("$tag   •   $title\n$details", 14, Color.WHITE, true).apply {
             setPadding(18, 18, 18, 18)
-            setBackgroundColor(color)
+            background = rounded(color, 19)
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 9 }
         }
 
@@ -220,15 +246,15 @@ class MainActivity : android.app.Activity() {
         setPadding(18, 20, 18, 20); setBackgroundColor(Color.rgb(22, 37, 54))
     }
     private fun miniCard(title: String) = label("$title\n—", 17, Color.WHITE, true).apply {
-        setPadding(15, 17, 15, 17); setBackgroundColor(Color.rgb(22, 37, 54))
+        setPadding(15, 17, 15, 17); background = rounded(Color.rgb(22, 37, 54), 18)
     }
     private fun infoCard(title: String, value: String) = label("$title\n$value", 15, Color.WHITE, true).apply {
-        setPadding(16, 15, 16, 15); setBackgroundColor(Color.rgb(22, 37, 54))
+        setPadding(14, 15, 14, 15); background = rounded(Color.rgb(22, 37, 54), 17)
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8 }
     }
     private fun appCard(title: String, value: String) = label("$title\n$value", 14, Color.WHITE, false).apply {
         setPadding(14, 12, 14, 12)
-        setBackgroundColor(Color.rgb(22, 37, 54))
+        background = rounded(Color.rgb(22, 37, 54), 15)
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 7 }
     }
 
