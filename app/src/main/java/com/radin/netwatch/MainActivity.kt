@@ -120,6 +120,16 @@ class MainActivity : android.app.Activity() {
             setOnClickListener { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 18 })
         root.addView(Button(this).apply {
+            text = "فعال‌سازی شمارنده شناور روی همه برنامه‌ها"
+            setOnClickListener { enableFloatingMonitor() }
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 18 })
+        root.addView(Button(this).apply {
+            text = "خاموش کردن شمارنده شناور"
+            setOnClickListener {
+                stopService(Intent(this@MainActivity, UsageMonitorService::class.java))
+            }
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8 })
+        root.addView(Button(this).apply {
             text = "به‌روزرسانی آمار"
             setOnClickListener { refresh() }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8 })
