@@ -29,6 +29,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -271,6 +272,7 @@ class MainActivity : android.app.Activity() {
         }
     }
 
+    @Suppress("DEPRECATION")
     private fun sendLimitNotification(used: Long, limit: Long) {
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 41)
@@ -279,7 +281,7 @@ class MainActivity : android.app.Activity() {
         val openApp = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             android.app.Notification.Builder(this, "usage_alerts")
-        else @Suppress("DEPRECATION") android.app.Notification.Builder(this)
+        else android.app.Notification.Builder(this)
         val notification = builder.setSmallIcon(android.R.drawable.stat_notify_sync)
             .setContentTitle("هشدار مصرف NetWatch")
             .setContentText("مصرف امروز به ${formatBytes(used)} رسید (سقف ${formatBytes(limit)})")
