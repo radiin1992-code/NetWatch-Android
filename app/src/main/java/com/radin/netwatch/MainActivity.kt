@@ -168,9 +168,9 @@ class MainActivity : android.app.Activity() {
         }
 
     private fun primaryButton(title: String, subtitle: String, action: () -> Unit): View =
-        actionButton(title, subtitle, action, true)
+        actionButton(title, subtitle, true, action)
 
-    private fun actionButton(title: String, subtitle: String, action: () -> Unit, primary: Boolean = false): View {
+    private fun actionButton(title: String, subtitle: String, primary: Boolean = false, action: () -> Unit): View {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(16, 14, 16, 14)
@@ -231,7 +231,8 @@ class MainActivity : android.app.Activity() {
             .setPositiveButton("باشه", null)
             .show()
     }
-\n    private fun label(text: String, size: Int, color: Int, bold: Boolean): TextView =
+
+    private fun label(text: String, size: Int, color: Int, bold: Boolean): TextView =
         TextView(this).apply {
             this.text = text
             textSize = size.toFloat()
