@@ -70,95 +70,151 @@ class MainActivity : android.app.Activity() {
     }
 
     private fun buildUi() {
-        window.statusBarColor = Color.rgb(8, 15, 27)
-        window.navigationBarColor = Color.rgb(8, 15, 27)
+        val bg = Color.rgb(10, 13, 30)
+        window.statusBarColor = bg
+        window.navigationBarColor = bg
+        window.decorView.systemUiVisibility = 0
         val scroll = ScrollView(this).apply { isFillViewport = true; clipToPadding = false }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(20, 24, 20, 32)
-            setBackgroundColor(Color.rgb(8, 15, 27))
+            setPadding(18, 18, 18, 30)
+            setBackgroundColor(bg)
         }
         scroll.addView(root)
         setContentView(scroll)
 
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
+        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        brand.addView(label("NETWATCH", 25, Color.WHITE, true))
-        brand.addView(label("کنترل هوشمند مصرف اینترنت", 13, Color.rgb(147, 164, 187), false))
+        brand.addView(label("NetWatch", 27, Color.WHITE, true))
+        brand.addView(label("INTERNET CONTROL CENTER", 9, Color.rgb(151, 164, 197), true))
         header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(label("● LIVE", 12, Color.rgb(93, 224, 177), true).apply {
-            setPadding(12, 8, 12, 8); background = rounded(Color.rgb(20, 57, 55), 30)
+        header.addView(label("● LIVE", 11, Color.rgb(102, 255, 203), true).apply {
+            setPadding(13, 9, 13, 9); background = rounded(Color.rgb(20, 66, 66), 40)
         })
         root.addView(header)
-        status = label("در حال آماده‌سازی…", 12, Color.rgb(151, 174, 197), false).apply { setPadding(0, 15, 0, 14) }
+        status = label("در حال آماده‌سازی…", 12, Color.rgb(162, 174, 207), false).apply { setPadding(2, 10, 2, 17) }
         root.addView(status)
 
-        root.addView(section("نمای کلی مصرف"))
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(20, 19, 20, 20)
-            background = rounded(Color.rgb(20, 42, 59), 24)
+            setPadding(21, 21, 21, 21)
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(85, 55, 190), Color.rgb(29, 119, 190), Color.rgb(17, 166, 157))
+            ).apply { cornerRadius = 27f }
         }
-        hero.addView(label("مجموع مصرف امروز", 13, Color.rgb(177, 197, 216), false))
-        todayValue = label("—", 34, Color.rgb(106, 231, 183), true).apply { setPadding(0, 7, 0, 4) }
+        hero.addView(label("مصرف اینترنت امروز", 14, Color.rgb(235, 239, 255), true))
+        todayValue = label("—", 39, Color.WHITE, true).apply { setPadding(0, 7, 0, 3) }
         hero.addView(todayValue)
-        hero.addView(label("دانلود + آپلود  •  Wi-Fi و داده همراه", 11, Color.rgb(145, 169, 191), false))
-        root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 10 })
+        hero.addView(label("دانلود و آپلود • Wi-Fi و داده همراه", 11, Color.rgb(226, 239, 255), false))
+        hero.addView(label("● پایش زنده دستگاه", 11, Color.WHITE, true).apply {
+            setPadding(12, 8, 12, 8)
+            background = rounded(Color.argb(48, 255, 255, 255), 30)
+            layoutParams = LinearLayout.LayoutParams(-2, -2).apply { topMargin = 15 }
+        })
+        root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 13 })
 
-        val periods = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        weekValue = miniCard("این هفته")
-        monthValue = miniCard("این ماه")
-        periods.addView(weekValue, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 6 })
-        periods.addView(monthValue, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = 6 })
-        root.addView(periods)
+        root.addView(section("نمای کلی"))
+        val periodRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        weekValue = metricCard("این هفته", "—", Color.rgb(69, 196, 255))
+        monthValue = metricCard("این ماه", "—", Color.rgb(188, 130, 255))
+        periodRow.addView(weekValue, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 6 })
+        periodRow.addView(monthValue, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = 6 })
+        root.addView(periodRow)
 
-        root.addView(section("شبکه و سرعت"))
-        val networkRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        wifiValue = infoCard("WI-FI", "در انتظار دسترسی")
-        mobileValue = infoCard("داده همراه", "در انتظار دسترسی")
-        networkRow.addView(wifiValue, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 6 })
-        networkRow.addView(mobileValue, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = 6 })
-        root.addView(networkRow)
-        speedValue = infoCard("سرعت دانلود / آپلود", "در حال اندازه‌گیری…")
+        root.addView(section("اتصال و سرعت"))
+        val netRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        wifiValue = metricCard("Wi-Fi", "در انتظار دسترسی", Color.rgb(70, 196, 255))
+        mobileValue = metricCard("داده همراه", "در انتظار دسترسی", Color.rgb(255, 171, 82))
+        netRow.addView(wifiValue, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = 6 })
+        netRow.addView(mobileValue, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = 6 })
+        root.addView(netRow)
+        speedValue = metricCard("سرعت دانلود / آپلود", "در حال اندازه‌گیری…", Color.rgb(91, 231, 174))
         root.addView(speedValue)
 
-        root.addView(section("کنترل مصرف"))
-        alertValue = infoCard("سقف روزانه", alertDescription())
+        root.addView(section("ابزارهای مدیریت"))
+        alertValue = metricCard("سقف مصرف روزانه", alertDescription(), Color.rgb(255, 106, 145))
         root.addView(alertValue)
-        root.addView(primaryButton("تنظیم هشدار مصرف", "تنظیم سقف روزانه") { showLimitDialog() })
-
-        root.addView(section("ابزارهای سریع"))
-        root.addView(actionButton("شروع شمارنده شناور", "نمایش مصرف روی برنامه‌های دیگر") { enableFloatingMonitor() })
-        root.addView(actionButton("توقف شمارنده شناور", "خاموش‌کردن پنجره شناور") {
+        root.addView(actionButton("تنظیم هشدار مصرف", "سقف روزانه اینترنت را مشخص کن", true) { showLimitDialog() })
+        root.addView(actionButton("شمارنده شناور", "نمایش مصرف روی همه برنامه‌ها", false) { enableFloatingMonitor() })
+        root.addView(actionButton("توقف شمارنده شناور", "خاموش‌کردن پنجره شناور", false) {
             stopService(Intent(this@MainActivity, UsageMonitorService::class.java))
             Toast.makeText(this@MainActivity, "شمارنده متوقف شد", Toast.LENGTH_SHORT).show()
         })
-        root.addView(actionButton("به‌روزرسانی آمار", "دریافت تازه‌ترین آمار اندروید") { refresh() })
-        root.addView(actionButton("دسترسی آمار برنامه‌ها", "فعال‌سازی Usage Access") {
+        root.addView(actionButton("به‌روزرسانی آمار", "همگام‌سازی با آمار اندروید", false) { refresh() })
+        root.addView(actionButton("مجوز آمار برنامه‌ها", "فعال‌سازی دسترسی Usage Access", false) {
             startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
         })
 
-        root.addView(section("برنامه‌های پرمصرف امروز"))
-        root.addView(label("بر پایه آمار شبکه‌ای که اندروید در اختیار برنامه می‌گذارد.", 11, Color.rgb(143, 161, 184), false))
+        root.addView(section("برنامه‌های پرمصرف"))
+        root.addView(label("مصرف هر برنامه در طول امروز", 11, Color.rgb(151, 164, 197), false))
         appsContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(appsContainer)
 
-        root.addView(section("NetWatch Pro"))
-        root.addView(planCard("FREE", "رایگان", "مصرف روزانه و دوره‌ای • سرعت شبکه • هشدار مصرف • شمارنده شناور", Color.rgb(23, 48, 62)))
-        root.addView(planCard("PRO", "امکانات حرفه‌ای", "گزارش پیشرفته • خروجی CSV • تاریخچه بلندمدت • تجربه بدون تبلیغ", Color.rgb(40, 38, 72)))
-        root.addView(primaryButton("آشنایی با نسخه Pro", "جزئیات امکانات و وضعیت خرید") { showProInfo() })
-
-        root.addView(section("گزارش و پشتیبانی"))
-        root.addView(actionButton("اشتراک‌گذاری گزارش", "ارسال خلاصه مصرف امروز، هفته و ماه") { shareUsageReport() })
-        root.addView(actionButton("راهنما و حریم خصوصی", "نحوه دسترسی‌ها و کارکرد برنامه") { showSettingsInfo() })
-        root.addView(label("تبلیغات واقعی و پرداخت Pro هنوز فعال نشده‌اند. برای فعال‌سازی امن آن‌ها به حساب ناشر، شناسه‌های معتبر و تنظیمات حریم خصوصی نیاز است.", 11, Color.rgb(153, 169, 190), false).apply {
-            setPadding(14, 14, 14, 14)
-            background = rounded(Color.rgb(28, 35, 54), 16)
+        root.addView(section("پلن اشتراک"))
+        val free = planCard("FREE  •  فعال", "شروع رایگان", "مصرف امروز و دوره‌ای • سرعت زنده • هشدار روزانه • شمارنده شناور", Color.rgb(24, 39, 68))
+        root.addView(free)
+        val pro = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(19, 19, 19, 18)
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(67, 43, 126), Color.rgb(34, 52, 105))
+            ).apply { cornerRadius = 23f; setStroke(1, Color.rgb(145, 105, 255)) }
+        }
+        pro.addView(label("✦ NETWATCH PRO", 12, Color.rgb(226, 210, 255), true))
+        pro.addView(label("کنترل کامل، بدون محدودیت", 20, Color.WHITE, true).apply { setPadding(0, 7, 0, 6) })
+        pro.addView(label("گزارش پیشرفته • تاریخچه بلندمدت • خروجی CSV • نمایش جزئیات همه برنامه‌ها • بدون تبلیغات", 12, Color.rgb(218, 216, 245), false))
+        pro.addView(actionButton("مشاهده امکانات Pro  →", "قابلیت‌های قفل‌شده را باز کن", true) { showProInfo() }.apply {
+            setPadding(15, 15, 15, 15)
+            background = rounded(Color.rgb(128, 85, 238), 16)
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = 14 }
         })
-        root.addView(label("اطلاعات مصرف از سرویس‌های خود اندروید خوانده می‌شود؛ ممکن است به‌دلیل محدودیت سازنده یا تأخیر سیستم دقیقاً لحظه‌ای نباشد.", 10, Color.rgb(115, 135, 158), false).apply { setPadding(2, 18, 2, 0) })
+        root.addView(pro, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 10 })
+
+        root.addView(section("امکانات پیشرفته  🔒"))
+        root.addView(lockedCard("گزارش و نمودارهای پیشرفته", "تحلیل روزانه، هفتگی و ماهانه با جزئیات بیشتر"))
+        root.addView(lockedCard("خروجی CSV و گزارش کامل", "ذخیره گزارش مصرف برای بررسی و اشتراک"))
+        root.addView(lockedCard("تاریخچه بلندمدت", "بررسی روند مصرف در بازه‌های طولانی"))
+        root.addView(lockedCard("جزئیات کامل همه برنامه‌ها", "نمایش فهرست کامل به‌جای ۵ برنامه برتر"))
+        root.addView(section("تنظیمات و راهنما"))
+        root.addView(actionButton("راهنما و حریم خصوصی", "مجوزها، شمارنده و اطلاعات داده‌ها", false) { showSettingsInfo() })
+        root.addView(label("نسخه رایگان همیشه قابل استفاده است. قابلیت‌های قفل‌شده فقط پس از فعال‌شدن خرید معتبر Pro باز می‌شوند. در حال حاضر پرداخت واقعی فعال نیست.", 11, Color.rgb(160, 171, 202), false).apply {
+            setPadding(15, 15, 15, 15)
+            background = rounded(Color.rgb(30, 34, 58), 16)
+        })
+        root.addView(label("NETWATCH  •  ساخته‌شده برای مدیریت هوشمند اینترنت", 10, Color.rgb(110, 125, 163), false).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, 22, 0, 0)
+        })
+    }
+
+    private fun metricCard(title: String, value: String, accent: Int): TextView =
+        label("$title\\n$value", 14, Color.WHITE, true).apply {
+            setPadding(15, 17, 15, 17)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(Color.rgb(23, 29, 54)); cornerRadius = 19f; setStroke(2, accent)
+            }
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8 }
+        }
+
+    private fun lockedCard(title: String, subtitle: String): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(16, 15, 16, 15)
+            background = rounded(Color.rgb(26, 30, 53), 17)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { showProInfo() }
+        }
+        val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        texts.addView(label(title, 14, Color.WHITE, true))
+        texts.addView(label(subtitle, 11, Color.rgb(153, 164, 194), false).apply { setPadding(0, 4, 0, 0) })
+        row.addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(label("🔒 PRO", 10, Color.rgb(207, 176, 255), true))
+        row.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8 }
+        return row
     }
 
     private fun rounded(color: Int, radius: Int): android.graphics.drawable.GradientDrawable =
@@ -195,33 +251,14 @@ class MainActivity : android.app.Activity() {
 
     private fun showProInfo() {
         AlertDialog.Builder(this)
-            .setTitle("NetWatch Pro")
-            .setMessage("امکانات برنامه‌ریزی‌شده Pro:\\n\\n• گزارش‌ها و نمودارهای پیشرفته\\n• تاریخچه طولانی‌تر مصرف\\n• خروجی CSV و گزارش قابل اشتراک\\n• ابزارک‌ها و هشدارهای بیشتر\\n• تجربه بدون تبلیغات\\n\\nخرید واقعی هنوز فعال نشده است؛ چون به حساب توسعه‌دهنده، محصول پرداختی و تأیید فروشگاه نیاز دارد. در این نسخه هیچ پرداختی از تو دریافت نمی‌شود.")
+            .setTitle("✦ NetWatch Pro")
+            .setMessage("قابلیت‌های Pro شامل گزارش و نمودار پیشرفته، تاریخچه بلندمدت، خروجی CSV، جزئیات کامل برنامه‌ها و تجربه بدون تبلیغات است.\\n\\nنسخه رایگان امکانات پایه را نگه می‌دارد و بعضی ابزارهای پیشرفته قفل هستند.\\n\\nخرید واقعی هنوز به Google Play Billing و حساب فروشنده تأییدشده نیاز دارد؛ در این نسخه پرداختی انجام نمی‌شود و دکمه خرید نمایشی نیست.")
             .setPositiveButton("متوجه شدم", null)
             .show()
     }
 
     private fun shareUsageReport() {
-        if (!hasUsageAccess()) {
-            Toast.makeText(this, "اول دسترسی آمار مصرف را فعال کن", Toast.LENGTH_LONG).show()
-            startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-            return
-        }
-        worker.execute {
-            val now = System.currentTimeMillis()
-            val today = combinedBytes(startOfDay(), now)
-            val week = combinedBytes(startOfWeek(), now)
-            val month = combinedBytes(startOfMonth(), now)
-            val report = "NetWatch — گزارش مصرف اینترنت\\nامروز: ${formatBytes(today)}\\nاین هفته: ${formatBytes(week)}\\nاین ماه: ${formatBytes(month)}\\nزمان گزارش: ${Date()}"
-            runOnUiThread {
-                val send = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_SUBJECT, "گزارش مصرف اینترنت NetWatch")
-                    putExtra(Intent.EXTRA_TEXT, report)
-                }
-                startActivity(Intent.createChooser(send, "اشتراک‌گذاری گزارش"))
-            }
-        }
+        showProInfo()
     }
 
     private fun showSettingsInfo() {
@@ -444,7 +481,7 @@ class MainActivity : android.app.Activity() {
                     }
                 }
             } catch (_: Exception) { }
-            val topApps = apps.sortedByDescending { it.second }.take(12)
+            val topApps = apps.sortedByDescending { it.second }.take(5)
             runOnUiThread {
                 todayValue.text = formatBytes(today)
                 weekValue.text = "این هفته\n${formatBytes(week)}"
