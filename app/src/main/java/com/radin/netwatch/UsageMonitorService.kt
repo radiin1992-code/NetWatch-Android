@@ -2,6 +2,7 @@ package com.radin.netwatch
 
 import android.app.Notification
 import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.Service
 import android.app.usage.NetworkStats
 import android.app.usage.NetworkStatsManager
@@ -86,7 +87,7 @@ class UsageMonitorService : Service() {
                 setBackgroundColor(Color.rgb(25, 38, 55))
                 elevation = 12f
                 setOnClickListener {
-                    startService(Intent(this@UsageMonitorService, UsageMonitorService::class.java).setAction(ACTION_STOP))
+                    stopSelf()
                 }
             }
             val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
