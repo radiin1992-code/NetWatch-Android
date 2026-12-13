@@ -361,6 +361,26 @@ class MainActivity : android.app.Activity() {
         }
     }
 
+    private fun enableFloatingMonitor() {
+        if (!hasUsageAccess()) {
+            Toast.makeText(this, "اول دسترسی آمار مصرف را فعال کن", Toast.LENGTH_LONG).show()
+            startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+            return
+        }
+        if (!Settings.canDrawOverlays(this)) {
+            Toast.makeText(this, "اجازه نمایش روی برنامه‌های دیگر را فعال کن", Toast.LENGTH_LONG).show()
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:$packageName")))
+            return
+        }
+        val monitorPrefs = getSharedPreferences("netwatch_monitor", Context.MODE_PRIVATE)
+        if (monitorPrefs.getLong(UsageMonitorService.KEY_START, 0L) == 0L) {
+            monitorPrefs.edit().putLong(UsageMonitorService.KEY_START, System.currentTimeMillis()).apply()
+        }
+        val intent = Intent(this, UsageMonitorService::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(intent) else startService(intent)
+        Toast.makeText(this, "شمارنده شناور فعال شد", Toast.LENGTH_SHORT).show()
+    }
+
     private fun updateSpeed() {
         val rx = TrafficStats.getTotalRxBytes()
         val tx = TrafficStats.getTotalTxBytes()
